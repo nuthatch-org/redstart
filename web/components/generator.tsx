@@ -16,8 +16,8 @@ import { downloadProject, projectFiles, type VerifyResult, verifyProject } from 
 // GitHub OAuth client id (public). Inlined at build time: a NEXT_PUBLIC change
 // requires a fresh compile of this module (touch the source to bust the cache).
 const GITHUB_CLIENT_ID = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-// Public MCP endpoint: the "use your Claude plan" power path.
-const MCP_URL = "https://mcp.89.167.109.4.sslip.io/mcp";
+// Local self-hosted MCP endpoint (the former public demo server was retired).
+const MCP_URL = "http://localhost:8788/mcp";
 import type { ContractInfo, EventDef } from "@/lib/subgraph-abi";
 
 const KEY_STORAGE = "redstart.anthropicKey";
@@ -364,13 +364,22 @@ function ContractPanel({
           </summary>
           <div className="mt-2 space-y-2 text-xs text-muted">
             <p>
-              Connect The Generator&apos;s <span className="text-text">MCP server</span> to{" "}
+              Run The Generator&apos;s self-hosted{" "}
+              <a
+                href="https://github.com/nuthatch-org/redstart/tree/main/services/redstart-mcp"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text underline"
+              >
+                MCP server
+              </a>{" "}
+              locally (the hosted demo is currently offline) and connect it to{" "}
               <span className="text-text">Claude Code</span> or{" "}
-              <span className="text-text">Claude Desktop</span> and generate from inside your
-              own Claude. The inference runs on <span className="text-text">your Max/Pro plan</span>,
-              with no API key and no per-token cost.
+              <span className="text-text">Claude Desktop</span>. Inference runs on{" "}
+              <span className="text-text">your Max/Pro plan</span>, with no API key and no per-token
+              cost.
             </p>
-            <p className="text-muted">Claude Code, one command:</p>
+            <p className="text-muted">Claude Code, once running locally on port 8788:</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 overflow-x-auto rounded-md border border-line-2 bg-elev px-2.5 py-2 font-mono text-[0.7rem] text-text">
                 claude mcp add --transport http redstart {MCP_URL}

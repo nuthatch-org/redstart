@@ -47,7 +47,7 @@ concurrency cap, so it can't be turned into a compute DoS.
 **Claude Code:**
 
 ```bash
-claude mcp add --transport http redstart https://mcp.89.167.109.4.sslip.io/mcp
+claude mcp add --transport http redstart https://mcp.<your-host>.sslip.io/mcp
 ```
 
 **Claude Desktop / claude.ai:** Settings → Connectors → Add custom connector → the
