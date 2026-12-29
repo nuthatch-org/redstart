@@ -1,0 +1,4 @@
+[project]
+name = "base-initialize"
+entry = "src/main.red"
+out_dir = "build"

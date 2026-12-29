@@ -13,6 +13,7 @@ mod lower;
 mod manifest;
 mod mappings;
 mod names;
+pub mod rust;
 mod schema;
 
 use lower::Env;
