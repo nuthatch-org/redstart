@@ -18,6 +18,12 @@ struct Cli {
     command: Command,
 }
 
+#[derive(Clone, clap::ValueEnum)]
+enum Backend {
+    Assemblyscript,
+    Rust,
+}
+
 #[derive(Subcommand)]
 enum Command {
     /// Scaffold a new Redstart project.
@@ -36,6 +42,9 @@ enum Command {
     },
     /// Build a project: emit schema.graphql, subgraph.yaml, and mappings.ts.
     Build {
+        /// Emit experimental native Rust source instead of the graph-cli project.
+        #[arg(long, value_enum, default_value_t = Backend::Assemblyscript)]
+        backend: Backend,
         /// Path to a project directory, `redstart.toml`, or a `.red` file.
         #[arg(default_value = ".")]
         path: PathBuf,
@@ -143,7 +152,7 @@ fn main() -> ExitCode {
     let result = match cli.command {
         Command::New { name } => cmd_new(&name),
         Command::Check { path, json } => cmd_check(&path, json),
-        Command::Build { path } => cmd_build(&path),
+        Command::Build { path, backend } => cmd_build(&path, backend),
         Command::Test { path } => cmd_test(&path),
         Command::Dev { path, once } => cmd_dev(&path, once),
         Command::Fmt { path, check } => cmd_fmt(&path, check),
@@ -373,9 +382,19 @@ fn print_pretty(value: &serde_json::Value) {
     );
 }
 
-fn cmd_build(path: &Path) -> Result<(), String> {
+fn cmd_build(path: &Path, backend: Backend) -> Result<(), String> {
     let tree = load(path)?;
     let mut checked = check(&tree)?;
+    if matches!(backend, Backend::Rust) {
+        let rust = redstart_codegen::rust::generate(&tree)?;
+        let dir = tree.out_dir.join("src");
+        let file = dir.join("mappings.rs");
+        std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&file, rust))
+            .map_err(|e| format!("failed to write {}: {e}", file.display()))?;
+        println!("✓ built {} → {}", tree.name, file.display());
+        return Ok(());
+    }
     let generated = redstart_codegen::generate(&tree, &mut checked);
 
     generated.write_to(&tree.out_dir).map_err(|e| {
